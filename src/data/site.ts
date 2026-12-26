@@ -15,7 +15,7 @@ export const site = {
 // The skills line-up, a 4-3-3 listed from attack to goalkeeper, each row left to right.
 export const lineup = [
   [
-    { name: 'React', note: 'Where I started on the web in 2021. The food order app and expense tracker are both React.' },
+    { name: 'React', note: 'Where I started on the web in 2021. The food order app is built with it.' },
     { name: 'Next.js', note: 'Leads the line on GoVendGo: the map, the menu, checkout and the owner dashboard.' },
     { name: 'MicroPython', note: 'Runs on the GPS tracker inside the truck and reports its position over LTE.' },
   ],
