@@ -1,0 +1,51 @@
+---
+import { site } from '../data/site';
+const field = 'rounded-md border-2 border-ink bg-white px-3 font-normal';
+---
+<div>
+  <form id="contact-form" method="POST" action={site.form} class="grid gap-4">
+    <label class="grid gap-1 font-semibold">Name
+      <input class={`min-h-12 ${field}`} name="name" autocomplete="name" required />
+    </label>
+    <label class="grid gap-1 font-semibold">Email
+      <input class={`min-h-12 ${field}`} type="email" name="email" autocomplete="email" required />
+    </label>
+    <label class="grid gap-1 font-semibold">Message
+      <textarea class={`min-h-32 py-3 ${field}`} name="message" required></textarea>
+    </label>
+    {/* Spam trap: people never see this, and Formspree drops any message that fills it in. */}
+    <input class="hidden" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <button class="btn cursor-pointer bg-ink text-white hover:bg-pitch disabled:cursor-wait disabled:opacity-70">Send message</button>
+  </form>
+  <p id="form-status" role="status" tabindex="-1" class="text-xl leading-snug font-semibold outline-none not-empty:mt-4"></p>
+</div>
+
+<script>
+  // Without JavaScript the form still posts to Formspree the normal way.
+  const form = document.querySelector<HTMLFormElement>('#contact-form')!;
+  const status = document.querySelector<HTMLElement>('#form-status')!;
+  const button = form.querySelector('button')!;
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    button.disabled = true;
+    button.textContent = 'Sending…';
+    status.textContent = '';
+    try {
+      const res = await fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { Accept: 'application/json' },
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      form.hidden = true;
+      form.classList.remove('grid');
+      status.textContent = 'Message sent. Thanks, I’ll get back to you!';
+      status.focus();
+    } catch {
+      status.textContent = 'Your message didn’t send. Try again, or use the email address on this page.';
+      button.disabled = false;
+      button.textContent = 'Send message';
+    }
+  });
+</script>
