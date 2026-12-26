@@ -1,0 +1,37 @@
+---
+const links = [
+  ['Projects', '#projects'],
+  ['Skills', '#skills'],
+  ['About', '#about'],
+  ['Contact', '#contact'],
+];
+---
+<nav id="bar" aria-label="Sections" inert
+  class="fixed inset-x-0 top-0 z-10 -translate-y-full border-b border-ink/15 bg-white transition-transform duration-200 data-show:translate-y-0 motion-reduce:transition-none">
+  <div class="mx-auto flex h-12 max-w-6xl items-center justify-between pr-2.5 pl-3 sm:px-6">
+    <a href="#top" aria-label="Back to top" class="grid size-11 shrink-0 place-items-center"><img src="/favicon.svg" alt="" class="size-8" /></a>
+    <div class="flex sm:gap-3">
+      {links.map(([label, href]) => (
+        <a {href} class="flex h-12 items-center border-b-4 border-transparent px-2.5 pt-1 text-base font-semibold sm:text-[17px] hover:border-ink/25 aria-[current]:border-pitch aria-[current]:text-pitch">{label}</a>
+      ))}
+    </div>
+  </div>
+</nav>
+<script>
+  const bar = document.querySelector<HTMLElement>('#bar')!;
+  const hero = document.querySelector<HTMLElement>('#top')!;
+  const links = [...bar.querySelectorAll<HTMLAnchorElement>('a:not([href="#top"])')];
+  const sections = links.map((a) => document.querySelector<HTMLElement>(a.hash)!);
+
+  function update() {
+    const show = hero.getBoundingClientRect().bottom < 48;
+    bar.toggleAttribute('data-show', show);
+    bar.inert = !show;
+    const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+    const current = atEnd ? sections.length - 1 : sections.findLastIndex((s) => s.getBoundingClientRect().top < innerHeight * 0.4);
+    links.forEach((a, i) => (i === current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+  }
+  addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', update);
+  update();
+</script>

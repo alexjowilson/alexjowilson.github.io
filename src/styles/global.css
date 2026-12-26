@@ -1,0 +1,29 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/saira/wdth.css';
+
+@theme {
+  /* Two greens for the mown stripes, a dark one for panels, and Inter Miami pink as the accent */
+  --color-pitch: #17693f;
+  --color-mown: #238553;
+  --color-forest: #0b3d26;
+  --color-kit: #f9b3cf;
+  --color-ink: #10231a;
+  --color-soft: #46584e;
+  --font-sans: 'Saira Variable', 'Arial Narrow', system-ui, sans-serif;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 2.5rem; }
+  body { @apply bg-white text-ink text-[17px] leading-relaxed; }
+  h1, h2, h3 { font-stretch: 62%; @apply font-extrabold leading-none text-balance; }
+  h2 { @apply text-5xl sm:text-6xl; }
+  :focus-visible { outline: 3px solid var(--color-kit); outline-offset: 3px; box-shadow: 0 0 0 3px var(--color-ink); }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+}
+
+@utility stripes {
+  background: repeating-linear-gradient(90deg, var(--color-pitch) 0 var(--s), var(--color-mown) var(--s) calc(var(--s) * 2));
+}
+@utility wrap { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+@utility btn { @apply inline-flex min-h-12 items-center justify-center rounded-md px-5 font-semibold; }
+@utility link { @apply inline-flex min-h-11 items-center font-semibold underline decoration-2 underline-offset-4 hover:decoration-4; }

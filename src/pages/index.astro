@@ -1,0 +1,161 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import SectionBar from '../components/SectionBar.astro';
+import ContactForm from '../components/ContactForm.astro';
+import Lineup from '../components/Lineup.astro';
+import alex from '../assets/alex.jpg';
+import team from '../assets/everett-fc.jpg';
+import Logo from '../assets/logo.svg';
+import { site, offPitch } from '../data/site';
+
+const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const withBody = await Promise.all(all.map(async (p) => ({ ...p.data, Body: (await render(p)).Content })));
+const lead = withBody.find((p) => p.tier === 'lead')!;
+const written = withBody.filter((p) => p.tier === 'featured' && !p.image);
+const phones = withBody.filter((p) => p.tier === 'featured' && p.image);
+const archive = withBody.filter((p) => p.tier === 'archive');
+---
+<Base>
+  <SectionBar />
+  <header id="top" class="stripes text-white [--s:12.5vw] lg:[--s:8.333vw]">
+    <div class="wrap grid items-end gap-x-12 pt-6 lg:min-h-[86svh] lg:grid-cols-[1.2fr_1fr] lg:pt-20">
+      <div class="relative order-2 -mx-5 bg-forest px-5 py-7 sm:-mx-8 sm:px-8 lg:order-1 lg:mx-0 lg:mb-14 lg:p-10">
+        <Logo class="absolute -top-16 right-4 size-20 sm:right-8 sm:size-24 lg:-top-14 lg:size-32" aria-hidden="true" />
+        <h1 class="text-[clamp(4.5rem,23vw,9.5rem)] leading-[.82] font-black">Alex Wilson</h1>
+        <p class="mt-5 max-w-lg text-xl leading-snug">
+          Software engineer in Everett, Washington. I build full-stack apps and the kind of tools I’d use myself, from live food truck ordering to a Pokémon restock bot.
+        </p>
+        <nav aria-label="Quick links" class="mt-6 flex flex-wrap gap-3 lg:gap-2.5 lg:[&>a]:px-4">
+          <a class="btn bg-kit text-ink hover:bg-white" href="#projects">See my projects</a>
+          {site.links.map((l) => <a class="btn border-2 border-white hover:bg-white hover:text-ink" href={l.url}>{l.label}</a>)}
+          <a class="btn border-2 border-white hover:bg-white hover:text-ink" href="#contact">Say hi</a>
+        </nav>
+      </div>
+      <Image src={alex} alt="Alex smiling in a garnet and blue Barcelona shirt" widths={[400, 700, 1000]} sizes="(min-width: 64rem) 480px, 80vw" loading="eager" fetchpriority="high"
+        class="order-1 mx-auto aspect-square w-[74%] max-w-md object-cover object-[50%_18%] lg:order-2 lg:aspect-[4/5] lg:w-full lg:max-w-none lg:object-center" />
+    </div>
+  </header>
+
+  <main>
+    <section id="projects" class="wrap pt-16 sm:pt-24">
+      <h2>Projects</h2>
+      <article class="mt-8 grid items-center gap-8 lg:grid-cols-[1.35fr_1fr] lg:gap-12">
+        <Image src={lead.image!} alt={lead.alt!} widths={[500, 900, 1400]} sizes="(min-width: 64rem) 640px, 92vw" class="w-full rounded-sm" />
+        <div>
+          <h3 class="text-6xl text-pitch sm:text-7xl">{lead.title}</h3>
+          <div class="mt-4 text-xl leading-snug"><lead.Body /></div>
+          <p class="mt-4 text-soft">Made with {lead.tech.join(', ')}</p>
+          <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
+            <a class="btn bg-pitch text-white hover:bg-forest" href={lead.live}>Visit govendgo.com</a>
+            <a class="link" href={lead.repo}>Read the code</a>
+          </div>
+        </div>
+      </article>
+
+      <div class="mt-16 grid gap-10 border-t-4 border-ink pt-10 md:grid-cols-2 md:gap-14">
+        {written.map((p) => (
+          <article>
+            <h3 class="text-4xl">{p.title}</h3>
+            <div class="mt-3"><p.Body /></div>
+            <p class="mt-3 text-soft">Made with {p.tech.join(', ')}</p>
+            <a class="link mt-1" href={p.repo} aria-label={`Read the code for ${p.title}`}>Read the code</a>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section aria-label="iOS apps" class="mt-16 bg-forest text-white sm:mt-24">
+      <div class="wrap grid gap-14 py-14 sm:py-20 md:grid-cols-2">
+        {phones.map((p) => (
+          <article class="grid grid-cols-[42%_1fr] items-center gap-5 sm:gap-8">
+            <Image src={p.image!} alt={p.alt!} widths={[300, 650]} sizes="(min-width: 64rem) 230px, 42vw" class="w-full" />
+            <div>
+              <h3 class="text-4xl">{p.title}</h3>
+              <div class="mt-3 leading-snug"><p.Body /></div>
+              <p class="mt-3 leading-snug text-white/80">Made with {p.tech.join(', ')}</p>
+              <a class="link mt-1" href={p.repo} aria-label={`Read the code for ${p.title}`}>Read the code</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="wrap py-16 sm:py-24">
+      <h2>Earlier work</h2>
+      <ul class="mt-8 grid gap-x-14 md:grid-cols-2">
+        {archive.map((p) => (
+          <li class="grid grid-cols-[3.2rem_1fr] border-t border-ink/20 py-4">
+            <span class="text-soft tabular-nums">{p.year}</span>
+            <div>
+              {p.live ? <a class="font-semibold underline decoration-2 underline-offset-4 hover:decoration-4" href={p.live}>{p.title}</a> : <span class="font-semibold">{p.title}</span>}
+              <div class="leading-snug text-soft"><p.Body /></div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section id="skills" class="bg-forest text-white">
+      <div class="wrap py-16 sm:py-24">
+        <h2 class="mb-8">My starting eleven</h2>
+        <Lineup />
+      </div>
+    </section>
+
+    <section id="about" class="wrap py-16 sm:py-24">
+      <h2>About me</h2>
+      <div class="mt-8 grid gap-12 lg:grid-cols-2 lg:gap-16">
+        <div class="space-y-5 text-xl leading-snug">
+          <p>I’m a software engineer who loves full-stack development and building tools I’d use myself. When I wanted to know the moment Pokémon cards were back in stock, I built a Discord bot to tell me.</p>
+          <p>I studied computer science at Western Washington University and graduated in 2022. My background is in automation, and Python is my main language. These days I’m diving into IoT. I programmed the GPS trackers for GoVendGo, which send each truck’s location to the live map over LTE.</p>
+          <p>Away from the keyboard, it’s mostly fútbol. I’ve been a die-hard Messi fan since I was a kid. I was my high school varsity team’s defensive MVP, and I still play every week.</p>
+          <p class="font-bold text-pitch">If I’m known for one thing, let it be this: a great player who’s still defending in the 90th minute, covered in mud. I don’t give up.</p>
+        </div>
+        <dl>
+          {offPitch.map((o) => (
+            <div class="grid grid-cols-[6.5rem_1fr] gap-3 border-t border-ink/20 py-4 last:border-b">
+              <dt class="font-bold text-pitch">{o.title}</dt>
+              <dd class="leading-snug">{o.text}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <figure class="mt-16 grid gap-6 lg:grid-cols-2 lg:gap-16">
+        <div>
+          <blockquote class="text-5xl leading-[.95] font-extrabold text-balance text-pitch [font-stretch:62%] sm:text-7xl">“Success is meaningless if you can’t recreate it.”</blockquote>
+          <figcaption class="mt-4 font-semibold">Yoichi Isagi, Blue Lock</figcaption>
+        </div>
+        <div class="space-y-4 text-xl leading-snug lg:pt-2">
+          <p>Anyone can get it right once. What I love about Isagi is that he wants to know why it worked, so he can do it again when it counts.</p>
+          <p>I try to live like that. One great game doesn’t make me a great right back, and code that ran once on my laptop isn’t finished. When something goes well, I go back, figure out why, and use it to do better next time.</p>
+        </div>
+      </figure>
+    </section>
+
+    <figure class="relative">
+      <Image src={team} alt="Everett FC posing on the pitch in white and blue kits" widths={[800, 1400, 2048]} sizes="(min-width: 40rem) 100vw, 165vw" class="aspect-[5/3] w-full object-cover sm:aspect-[5/2]" />
+      <figcaption class="bg-forest px-5 py-3 font-semibold text-white sm:absolute sm:bottom-0 sm:left-0 sm:px-8">Everett FC, Olympic Soccer League</figcaption>
+    </figure>
+
+    <section id="contact" class="bg-kit">
+      <div class="wrap grid gap-10 py-16 sm:py-24 lg:grid-cols-2 lg:gap-16">
+        <div>
+          <h2>Say hi</h2>
+          <p class="mt-5 max-w-md text-xl leading-snug">Got a project, a job or a spot on your Sunday team? Send me a message, or email me directly.</p>
+          <p class="mt-3 max-w-md text-xl leading-snug" lang="es">También hablo español, así que escríbeme en el idioma que prefieras.</p>
+          <a class="link mt-3 break-all" href={`mailto:${site.email}`}>{site.email}</a>
+          <p class="flex gap-6">
+            {site.links.map((l) => <a class="link" href={l.url}>{l.label}</a>)}
+          </p>
+        </div>
+        <ContactForm />
+      </div>
+    </section>
+  </main>
+
+  <footer class="stripes grid h-48 place-items-center [--s:12.5vw] lg:[--s:8.333vw]">
+    <Logo class="size-28" role="img" aria-label="Alex Wilson logo" />
+  </footer>
+</Base>

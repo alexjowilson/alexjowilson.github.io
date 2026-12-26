@@ -1,0 +1,48 @@
+---
+import { lineup } from '../data/site';
+const first = lineup.flat().find((p) => p.start)!;
+---
+<div class="grid items-center gap-8 lg:grid-cols-[1.25fr_1fr] lg:gap-14" id="lineup">
+  <div class="relative overflow-hidden rounded-sm border-2 border-white/60 bg-[repeating-linear-gradient(var(--color-pitch)_0_12.5%,var(--color-mown)_12.5%_25%)] px-1.5 pt-10 pb-6 sm:px-6">
+    <svg class="pointer-events-none absolute inset-0 size-full text-white/40" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" stroke="currentColor" aria-hidden="true">
+      <g vector-effect="non-scaling-stroke">
+        <path vector-effect="non-scaling-stroke" stroke-width="2" d="M22 100V78h56v22M35 0a15 9 0 0 0 30 0" />
+      </g>
+    </svg>
+    <div class="relative grid gap-7 sm:gap-10">
+      {lineup.map((row) => (
+        <div class="flex justify-around">
+          {row.map((p) => (
+            <button
+              type="button"
+              data-note={p.note}
+              aria-pressed={p === first ? 'true' : 'false'}
+              class="group flex w-[4.9rem] cursor-pointer flex-col items-center gap-1.5 text-white sm:w-28"
+            >
+              <svg viewBox="0 0 40 36" class="h-11 text-forest group-hover:text-white group-aria-pressed:text-kit" aria-hidden="true">
+                <path fill="currentColor" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" d="M13 2 2 8l4 9 5-2v19h18V15l5 2 4-9-11-6c-2 4-12 4-14 0Z" />
+              </svg>
+              <span class="text-center text-base leading-tight font-semibold [font-stretch:75%]">{p.name}</span>
+            </button>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+  <div aria-live="polite" class="min-h-40">
+    <h3 class="text-4xl text-kit" data-name>{first.name}</h3>
+    <p class="mt-3 max-w-md text-xl leading-snug" data-text>{first.note}</p>
+    <p class="mt-5 text-white/75">Tap a shirt to see where I’ve used it.</p>
+  </div>
+</div>
+<script>
+  const root = document.querySelector<HTMLElement>('#lineup')!;
+  const shirts = root.querySelectorAll<HTMLButtonElement>('button');
+  shirts.forEach((shirt) =>
+    shirt.addEventListener('click', () => {
+      shirts.forEach((s) => s.setAttribute('aria-pressed', String(s === shirt)));
+      root.querySelector('[data-name]')!.textContent = shirt.textContent!.trim();
+      root.querySelector('[data-text]')!.textContent = shirt.dataset.note!;
+    }),
+  );
+</script>
